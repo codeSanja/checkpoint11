@@ -16,3 +16,8 @@ if __name__ == '__main__':
 
     print("Position Matrix:")
     print(A0_3_evaluated[0:3, 3])
+    print("")
+    print("Orientation Matrix:")
+    print(A0_3_evaluated[0:3, 0:3])
+
+    matrixes.save_image(A0_3_evaluated, "A03_simplify_evaluated")
