@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+from math import sqrt
 import rospy
 from geometry_msgs.msg import Vector3
 from planar_3dof_control.msg import EndEffector
@@ -10,8 +11,8 @@ from antropomorphic_project.ik_antropomorphic_arm import calculate_ik
 class AntropomorphicEndEffectorMover(object):
 
     def __init__(self):
-        self.goal = Vector3()
-        self.real = Vector3()
+        self.goal = None
+        self.real = None
         self.DH_parameters = {"r1": 0.0, "r2": 1.0, "r3": 1.0}
 
         self.markerbasics_object = MarkerBasics()
@@ -38,7 +39,12 @@ class AntropomorphicEndEffectorMover(object):
 
     def end_effector_real_pose_clb(self, msg):
         self.real = msg
-        rospy.loginfo_throttle(1.0, "REAL x="+str(self.real.x)+" y="+str(self.real.y)+" z="+str(self.real.z))
+        if self.goal is None:
+            rospy.loginfo_throttle(1.0, "Waiting for the first goal")
+            return
+
+        distance = sqrt((self.goal.x - self.real.x)**2 + (self.goal.y - self.real.y)**2 + (self.goal.z - self.real.z)**2)
+        rospy.loginfo_throttle(1.0, "GOAL=["+str(round(self.goal.x, 3))+", "+str(round(self.goal.y, 3))+", "+str(round(self.goal.z, 3))+"] REAL=["+str(self.real.x)+", "+str(self.real.y)+", "+str(self.real.z)+"] DISTANCE="+str(round(distance, 3)))
 
 
 if __name__ == '__main__':
